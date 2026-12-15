@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Marriage Venues Layyah</title>
+  <style>
+    :root{
+      --maroon:#7b1e3a; --gold:#c9a227; --cream:#fdf9f3;
+      --ink:#2b2225; --muted:#6f6367; --line:#e6dcd2;
+      --green:#1e7d5a; --red:#c0392b; --amber:#b7791f;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
+    header{background:var(--ink);color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+    header h1{font-size:1.2rem}
+    header button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:.4rem .9rem;border-radius:8px;cursor:pointer}
+    .login-wrap{max-width:380px;margin:6rem auto;background:#fff;padding:2rem;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.12);text-align:center}
+    .login-wrap h2{margin-bottom:.5rem;color:var(--maroon)}
+    .login-wrap p{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem}
+    .login-wrap input{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:10px;margin-bottom:1rem;font-size:1rem}
+    .login-wrap button{width:100%;background:var(--maroon);color:#fff;border:none;padding:.8rem;border-radius:10px;font-weight:700;cursor:pointer}
+    .login-wrap button:hover{background:#5a1329}
+    .error{color:var(--red);font-size:.85rem;margin-top:.5rem}
+    .hidden{display:none!important}
+
+    .container{max-width:1200px;margin:0 auto;padding:2rem 1.2rem}
+    .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem}
+    .tab{padding:.6rem 1.2rem;border-radius:10px;background:#fff;border:1px solid var(--line);cursor:pointer;font-weight:700;color:var(--muted)}
+    .tab.active{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem}
+    .stat span{font-size:.75rem;color:var(--muted);text-transform:uppercase;font-weight:700}
+    .stat b{display:block;font-size:1.5rem;color:var(--maroon);margin-top:.2rem}
+
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+    th,td{padding:.75rem;text-align:left;border-bottom:1px solid var(--line);font-size:.9rem}
+    th{background:#fbf3ea;font-size:.75rem;text-transform:uppercase;color:var(--muted)}
+    tr:last-child td{border-bottom:none}
+
+    .badge{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase}
+    .badge-pending{background:#fef3c7;color:#92400e}
+    .badge-confirmed{background:#d1fae5;color:#065f46}
+    .badge-cancelled{background:#fee2e2;color:#991b1b}
+
+    .btn-sm{padding:.35rem .7rem;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;border:none;margin-right:.3rem}
+    .btn-confirm{background:var(--green);color:#fff}
+    .btn-cancel{background:var(--red);color:#fff}
+    .btn-pending{background:var(--amber);color:#fff}
+
+    .hall-row{display:flex;align-items:center;gap:1rem;background:#fff;padding:1rem;border-radius:12px;border:1px solid var(--line);margin-bottom:.7rem}
+    .hall-row img{width:80px;height:60px;object-fit:cover;border-radius:8px}
+    .hall-row .info{flex:1}
+    .hall-row h4{font-size:1rem}
+    .hall-row small{color:var(--muted)}
+    .hall-row input[type="number"]{width:90px;padding:.35rem;border:1px solid var(--line);border-radius:6px}
+    .tag-btn{padding:.3rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--cream);margin-left:.3rem}
+    .tag-btn.on{background:var(--gold);color:#2b2225;border-color:var(--gold)}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ Admin Panel — Marriage Venues Layyah</h1>
+  <button id="logoutBtn" class="hidden">Logout</button>
+</header>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-wrap">
+  <h2>Admin Login</h2>
+  <p>Enter the admin password from your .env file</p>
+  <input id="passInput" type="password" placeholder="Admin password" />
+  <button id="loginBtn">Login</button>
+  <div id="loginError" class="error"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardView" class="container hidden">
+  <div class="tabs">
+    <button class="tab active" data-tab="bookings">Bookings</button>
+    <button class="tab" data-tab="halls">Halls</button>
+  </div>
+
+  <div id="bookingsTab">
+    <div class="stats" id="bookingStats"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th><th>Phone</th><th>Hall</th><th>Date</th><th>Guests</th><th>Notes</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookingsBody"></tbody>
+    </table>
+  </div>
+
+  <div id="hallsTab" class="hidden"></div>
+</div>
+
+<script>
+  let ADMIN_PASS = sessionStorage.getItem("adminPass") || "";
+
+  const $ = s => document.querySelector(s);
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-pass": ADMIN_PASS,
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error((await res.json()).error || "Request failed");
+    return res.json();
+  }
+
+  async function login() {
+    const password = $("#passInput").value.trim();
+    $("#loginError").textContent = "";
+    try {
+      await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      }).then(async r => {
+        if (!r.ok) throw new Error((await r.json()).error);
+        return r.json();
+      });
+      ADMIN_PASS = password;
+      sessionStorage.setItem("adminPass", password);
+      showDashboard();
+    } catch (err) {
+      $("#loginError").textContent = "❌ " + err.message;
+    }
+  }
+
+  function showDashboard() {
+    $("#loginView").classList.add("hidden");
+    $("#dashboardView").classList.remove("hidden");
+    $("#logoutBtn").classList.remove("hidden");
+    loadBookings();
+  }
+
+  function logout() {
+    sessionStorage.removeItem("adminPass");
+    ADMIN_PASS = "";
+    location.reload();
+  }
+
+  /*BOOKINGS*/
+  async function loadBookings() {
+    try {
+      const bookings = await api("/api/admin/bookings");
+      const stats = { pending: 0, confirmed: 0, cancelled: 0, total: bookings.length };
+      bookings.forEach(b => stats[b.status]++);
+
+      $("#bookingStats").innerHTML = `
+        <div class="stat"><span>Total</span><b>${stats.total}</b></div>
+        <div class="stat"><span>Pending</span><b style="color:#b7791f">${stats.pending}</b></div>
+        <div class="stat"><span>Confirmed</span><b style="color:#1e7d5a">${stats.confirmed}</b></div>
+        <div class="stat"><span>Cancelled</span><b style="color:#c0392b">${stats.cancelled}</b></div>
+      `;
+
+      $("#bookingsBody").innerHTML = bookings.length
+        ? bookings.map(b => `
+          <tr>
+            <td><b>${b.name}</b></td>
+            <td>${b.phone}</td>
+            <td>${b.hallName}</td>
+            <td>${b.eventDate}</td>
+            <td>${b.guests}</td>
+            <td style="max-width:180px;font-size:.82rem;color:#6f6367">${b.notes || "—"}</td>
+            <td><span class="badge badge-${b.status}">${b.status}</span></td>
+            <td>
+              <button class="btn-sm btn-confirm" onclick="setStatus('${b._id}','confirmed')">✓</button>
+              <button class="btn-sm btn-pending" onclick="setStatus('${b._id}','pending')">⏳</button>
+              <button class="btn-sm btn-cancel" onclick="setStatus('${b._id}','cancelled')">✕</button>
+            </td>
+          </tr>`).join("")
+        : `<tr><td colspan="8" style="text-align:center;padding:2rem;color:#6f6367">No bookings yet.</td></tr>`;
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function setStatus(id, status) {
+    try {
+      await api(`/api/admin/bookings/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      });
+      loadBookings();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  /*HALLS*/
+  async function loadHalls() {
+    const halls = await api("/api/admin/halls");
+    $("#hallsTab").innerHTML = halls.map(h => `
+      <div class="hall-row" data-id="${h._id}">
+        <img src="${h.localImage}" onerror="this.style.background='#ddd'" alt="">
+        <div class="info">
+          <h4>${h.name}</h4>
+          <small>${h.area} · Capacity ${h.capacity} · ⭐ ${h.rating}</small>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:#6f6367">Per head</label><br>
+          <input type="number" value="${h.pricePerHead}" data-field="pricePerHead" />
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:#6f6367">Rent</label><br>
+          <input type="number" value="${h.rent}" data-field="rent" />
+        </div>
+        <div>
+          <button class="tag-btn ${h.verified ? 'on' : ''}" data-toggle="verified">Verified</button>
+          <button class="tag-btn ${h.premium ? 'on' : ''}" data-toggle="premium">Top Rated</button>
+        </div>
+        <button class="btn-sm btn-confirm" data-save>Save</button>
+      </div>
+    `).join("");
+  }
+
+  document.addEventListener("click", async e => {
+    const saveBtn = e.target.closest("[data-save]");
+    if (saveBtn) {
+      const row = saveBtn.closest(".hall-row");
+      const id = row.dataset.id;
+      const update = {};
+      row.querySelectorAll("input[data-field]").forEach(inp => {
+        update[inp.dataset.field] = +inp.value;
+      });
+      row.querySelectorAll("[data-toggle]").forEach(btn => {
+        update[btn.dataset.toggle] = btn.classList.contains("on");
+      });
+      try {
+        await api(`/api/admin/halls/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(update)
+        });
+        alert("✅ Hall updated");
+        loadHalls();
+      } catch (err) { alert(err.message); }
+    }
+
+    const tagBtn = e.target.closest("[data-toggle]");
+    if (tagBtn) tagBtn.classList.toggle("on");
+  });
+
+  /*TABS*/
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const isBookings = tab.dataset.tab === "bookings";
+      $("#bookingsTab").classList.toggle("hidden", !isBookings);
+      $("#hallsTab").classList.toggle("hidden", isBookings);
+      if (isBookings) loadBookings(); else loadHalls();
+    });
+  });
+
+  /*INIT*/
+  $("#loginBtn").addEventListener("click", login);
+  $("#passInput").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+  $("#logoutBtn").addEventListener("click", logout);
+
+  if (ADMIN_PASS) showDashboard();
+</script>
+</body>
+</html>

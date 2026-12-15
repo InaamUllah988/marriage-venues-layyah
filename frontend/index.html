@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marriage Venues Layyah — Find & Book Marriage Halls in Layyah</title>
+  <meta name="description" content="Search marriage halls in Layyah by budget, capacity, and facilities. Compare per-head dish prices, book instantly." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!--HEADER-->
+  <header>
+    <nav class="nav">
+      <a href="#" class="logo">
+        <span class="logo-mark"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gem preview-icon"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/></svg></span> Marriage Venues <span style="font-size:.8rem;color:var(--muted);font-weight:600">Layyah</span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#halls">Find Halls</a>
+        <a href="#how">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a href="#halls" class="nav-cta">Book Now</a>
+    </nav>
+  </header>
+
+  <!--HERO-->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow"> Verified Marriage Halls in Layyah</span>
+      <h1>Find the <span>perfect hall</span> that fits your budget</h1>
+      <p>Compare per-head dish prices, capacity, facilities and availability across Layyah — then book in minutes.</p>
+
+      <div class="search-bar">
+        <div class="field">
+          <label for="qArea">Area / Address</label>
+          <input id="qArea" type="text" placeholder="e.g. Bypass Road, Chowk..." />
+        </div>
+        <div class="field">
+          <label for="qBudget">Max Budget (PKR / head)</label>
+          <select id="qBudget">
+            <option value="">Any budget</option>
+            <option value="800">Up to 800</option>
+            <option value="1200">Up to 1,200</option>
+            <option value="1800">Up to 1,800</option>
+            <option value="2500">Up to 2,500</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qGuests">Guests</label>
+          <select id="qGuests">
+            <option value="">Any</option>
+            <option value="200">200+</option>
+            <option value="400">400+</option>
+            <option value="600">600+</option>
+            <option value="900">900+</option>
+          </select>
+        </div>
+        <button class="search-btn" id="heroSearchBtn">Search Halls</button>
+      </div>
+
+      <div class="trust-strip">
+        <div><b>6</b> Layyah Venues</div>
+        <div><b>4.5★</b> Avg. Rating</div>
+        <div><b>1,900+</b> Reviews</div>
+        <div><b>100%</b> Price Transparency</div>
+      </div>
+    </div>
+  </section>
+
+  <!--HALLS-->
+  <section id="halls">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Marriage Halls in Layyah</h2>
+        <p>Filter by budget, capacity, and facilities. Every price is shown up-front — no hidden charges.</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters" role="search">
+        <div class="filter-group">
+          <label for="fSearch">Search</label>
+          <input id="fSearch" type="text" placeholder="Hall name or area…" />
+        </div>
+        <div class="filter-group">
+          <label for="fBudget">Budget / head</label>
+          <select id="fBudget">
+            <option value="">Any</option>
+            <option value="800">≤ 800</option>
+            <option value="1200">≤ 1,200</option>
+            <option value="1800">≤ 1,800</option>
+            <option value="2500">≤ 2,500</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="fCapacity">Capacity</label>
+          <select id="fCapacity">
+            <option value="">Any</option>
+            <option value="200">200+</option>
+            <option value="400">400+</option>
+            <option value="600">600+</option>
+            <option value="900">900+</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="fFacility">Facility</label>
+          <select id="fFacility">
+            <option value="">All facilities</option>
+            <option value="AC">AC Hall</option>
+            <option value="Parking">Parking</option>
+            <option value="Generator">Generator Backup</option>
+            <option value="Bridal Room">Bridal Room</option>
+            <option value="Stage">Stage &amp; Decoration</option>
+            <option value="Lawn">Lawn / Outdoor</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="fSort">Sort by</label>
+          <select id="fSort">
+            <option value="rating">Top Rated</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="capacity">Largest Capacity</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-ghost" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="results-meta">
+        <p>Showing <b id="count">0</b> halls</p>
+        <p id="activeSummary"></p>
+      </div>
+
+      <div class="grid" id="hallGrid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!--HOW IT WORKS-->
+  <section id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How It Works</h2>
+        <p>From search to booking — just three simple steps.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Search &amp; Filter</h3>
+          <p>Enter your area, budget per head, and guest count. We instantly show matching Layyah halls.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Compare &amp; Calculate</h3>
+          <p>See full pricing, facilities and a live cost calculator. Compare up to 3 halls side by side.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Book &amp; Confirm</h3>
+          <p>Pick an available date, submit your booking request, and pay the advance to confirm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!--FAQ-->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know before booking in Layyah.</p>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!--FOOTER-->
+  <footer>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo" style="color:#fff"><span class="logo-mark"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gem preview-icon"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/></svg></span> Marriage Venues</div>
+        <p>Layyah's transparent marriage hall booking platform. Compare real prices, book with confidence.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#halls">All Halls</a>
+        <a href="#how">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>For Hall Owners</h4>
+        <a href="#">List Your Hall</a>
+        <a href="#">Owner Dashboard</a>
+        <a href="#">Pricing Plans</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="tel:+923012345678"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone preview-icon"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg> +92 000 0000000</a>
+        <a href="mailto:hello@marriageVenues.pk"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail preview-icon"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> hello@shaadihall.pk</a>
+        <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pinned preview-icon"><path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/><path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197"/><circle cx="12" cy="8" r="2"/></svg> Layyah, Punjab, Pakistan</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Marriage Venues Layyah. All rights reserved.</span>
+      <span>Privacy Policy · Terms &amp; Conditions</span>
+    </div>
+  </footer>
+
+  <!--COMPARE BAR-->
+  <div class="compare-bar" id="compareBar">
+    <span class="names" id="compareNames"></span>
+    <button class="btn-primary" id="compareNowBtn">Compare</button>
+    <button class="btn-ghost" id="compareClearBtn">Clear</button>
+  </div>
+
+  <!--MODAL-->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!--TOAST-->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
