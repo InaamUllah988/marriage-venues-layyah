@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — Marriage Venues Layyah</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-wrap{max-width:420px;margin:4rem auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:2rem;box-shadow:var(--shadow-lg)}
+    .auth-wrap h2{color:var(--maroon);margin-bottom:.4rem}
+    .auth-wrap p{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem}
+    .auth-wrap label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:.25rem;text-transform:uppercase}
+    .auth-wrap input{width:100%;padding:.65rem .75rem;border:1px solid var(--line);border-radius:10px;margin-bottom:.9rem}
+    .auth-wrap button{width:100%;background:var(--maroon);color:#fff;border:none;padding:.8rem;border-radius:10px;font-weight:700;cursor:pointer}
+    .auth-switch{text-align:center;margin-top:1rem;font-size:.9rem;color:var(--muted)}
+    .auth-switch a{color:var(--maroon);font-weight:700;cursor:pointer}
+    .user-container{max-width:900px;margin:2rem auto;padding:0 1.2rem}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+    .panel-head h1{font-size:1.5rem}
+    .booking-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:.9rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .booking-card h3{font-size:1.05rem;margin-bottom:.3rem}
+    .booking-card p{font-size:.88rem;color:var(--muted)}
+    .badge{display:inline-block;padding:.25rem .65rem;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase}
+    .badge-pending{background:#fef3c7;color:#92400e}
+    .badge-confirmed{background:#d1fae5;color:#065f46}
+    .badge-cancelled{background:#fee2e2;color:#991b1b}
+    .hidden{display:none!important}
+    .empty{text-align:center;padding:2rem;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px}
+  </style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">💍</span> Marriage Venues
+      <span style="font-size:.8rem;color:var(--muted);font-weight:600">Layyah</span>
+    </a>
+    <a href="index.html" class="nav-cta">Back to Halls</a>
+  </nav>
+</header>
+
+<!-- AUTH VIEW -->
+<div id="authView" class="auth-wrap">
+  <h2 id="authTitle">User Login</h2>
+  <p id="authSub">Login with your phone number to view your bookings.</p>
+
+  <div id="registerFields" class="hidden">
+    <label for="regName">Full Name</label>
+    <input id="regName" type="text" placeholder="e.g. Ali Raza" />
+  </div>
+
+  <label for="authPhone">Phone Number</label>
+  <input id="authPhone" type="tel" placeholder="03xx-xxxxxxx" />
+
+  <label for="authPassword">Password</label>
+  <input id="authPassword" type="password" placeholder="Choose a password" />
+
+  <button id="authBtn">Login</button>
+  <p id="authError" style="color:var(--red);font-size:.85rem;margin-top:.6rem"></p>
+
+  <div class="auth-switch">
+    <span id="switchText">Don't have an account?</span>
+    <a id="switchLink">Register here</a>
+  </div>
+</div>
+
+<!-- USER PANEL VIEW -->
+<div id="panelView" class="user-container hidden">
+  <div class="panel-head">
+    <div>
+      <h1 id="welcomeText">Welcome</h1>
+      <p style="color:var(--muted);font-size:.9rem" id="userPhoneText"></p>
+    </div>
+    <button class="btn-ghost" id="userLogoutBtn">Logout</button>
+  </div>
+
+  <h2 style="margin-bottom:.9rem">My Bookings</h2>
+  <div id="myBookings"></div>
+
+  <h2 style="margin:1.8rem 0 .9rem">My Favorite Halls</h2>
+  <div id="myFavorites" style="color:var(--muted);font-size:.9rem"></div>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  let mode = "login";
+  let currentUser = JSON.parse(localStorage.getItem("mv_user") || "null");
+
+  function switchMode(newMode) {
+    mode = newMode;
+    $("#authError").textContent = "";
+    if (mode === "register") {
+      $("#authTitle").textContent = "Create Account";
+      $("#authSub").textContent = "Register with your name and phone number.";
+      $("#registerFields").classList.remove("hidden");
+      $("#authBtn").textContent = "Register";
+      $("#switchText").textContent = "Already have an account?";
+      $("#switchLink").textContent = "Login here";
+    } else {
+      $("#authTitle").textContent = "User Login";
+      $("#authSub").textContent = "Login with your phone number to view your bookings.";
+      $("#registerFields").classList.add("hidden");
+      $("#authBtn").textContent = "Login";
+      $("#switchText").textContent = "Don't have an account?";
+      $("#switchLink").textContent = "Register here";
+    }
+  }
+
+  $("#switchLink").addEventListener("click", () => {
+    switchMode(mode === "login" ? "register" : "login");
+  });
+
+  async function handleAuth() {
+    const phone = $("#authPhone").value.trim();
+    const password = $("#authPassword").value.trim();
+    const name = $("#regName").value.trim();
+    $("#authError").textContent = "";
+
+    if (!phone || !password) {
+      $("#authError").textContent = "Phone and password are required.";
+      return;
+    }
+
+    try {
+      if (mode === "register") {
+        if (!name) { $("#authError").textContent = "Please enter your name."; return; }
+        const res = await fetch("/api/users/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phone, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Registration failed");
+        currentUser = data;
+      } else {
+        const res = await fetch("/api/users/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Login failed");
+        currentUser = data;
+      }
+
+      localStorage.setItem("mv_user", JSON.stringify(currentUser));
+      showPanel();
+    } catch (err) {
+      $("#authError").textContent = "❌ " + err.message;
+    }
+  }
+
+  async function showPanel() {
+    $("#authView").classList.add("hidden");
+    $("#panelView").classList.remove("hidden");
+    $("#welcomeText").textContent = "Welcome, " + currentUser.name;
+    $("#userPhoneText").textContent = "📞 " + currentUser.phone;
+
+    // Fetch user's bookings
+    const res = await fetch(`/api/users/${encodeURIComponent(currentUser.phone)}/bookings`);
+    const bookings = await res.json();
+
+    $("#myBookings").innerHTML = bookings.length
+      ? bookings.map(b => `
+        <div class="booking-card">
+          <div>
+            <h3>${b.hallName}</h3>
+            <p>📅 Date: ${b.eventDate} · 👥 ${b.guests} guests</p>
+            <p>📝 ${b.notes || "No special requests"}</p>
+          </div>
+          <div>
+            <span class="badge badge-${b.status}">${b.status}</span>
+          </div>
+        </div>
+      `).join("")
+      : `<div class="empty">You haven't submitted any bookings yet. <a href="index.html" style="color:var(--maroon);font-weight:700">Browse Halls</a></div>`;
+
+    // Favorites from user record
+    const favIds = currentUser.favorites || [];
+    $("#myFavorites").innerHTML = favIds.length
+      ? favIds.map(id => `<span class="chip" style="margin-right:.4rem">Hall #${id}</span>`).join("")
+      : "No favorite halls saved yet.";
+  }
+
+  function logout() {
+    localStorage.removeItem("mv_user");
+    currentUser = null;
+    $("#panelView").classList.add("hidden");
+    $("#authView").classList.remove("hidden");
+    $("#authPassword").value = "";
+  }
+
+  $("#authBtn").addEventListener("click", handleAuth);
+  $("#userLogoutBtn").addEventListener("click", logout);
+
+  if (currentUser) showPanel();
+  else switchMode("login");
+</script>
+</body>
+</html>

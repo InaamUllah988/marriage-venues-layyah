@@ -11,6 +11,15 @@ const FALLBACK_IMAGES = [
 /* HALLS — loaded from MongoDB backend */
 let HALLS = [];
 
+/* Logged-in user helper (set by user.html) */
+function getLoggedUser() {
+  try {
+    return JSON.parse(localStorage.getItem("mv_user") || "null");
+  } catch {
+    return null;
+  }
+}
+
 async function loadHalls() {
   try {
     const res = await fetch("/api/halls");
@@ -30,6 +39,14 @@ const state = {
   search: "", budget: "", capacity: "", facility: "", sort: "rating",
   favorites: new Set(), compare: []
 };
+
+/* Load saved favorites if user is logged in */
+(function initFavoritesFromUser() {
+  const u = getLoggedUser();
+  if (u && Array.isArray(u.favorites)) {
+    u.favorites.forEach(id => state.favorites.add(+id));
+  }
+})();
 
 /*HELPERS*/
 const $ = (s, el = document) => el.querySelector(s);
@@ -278,6 +295,15 @@ function openHallModal(id) {
   $("#modalBackdrop").classList.add("show");
   document.body.style.overflow = "hidden";
 
+  /* AUTO-FILL booking form if logged in */
+  const loggedUser = getLoggedUser();
+  if (loggedUser) {
+    const nameInput = $("#bkName");
+    const phoneInput = $("#bkPhone");
+    if (nameInput) nameInput.value = loggedUser.name || "";
+    if (phoneInput) phoneInput.value = loggedUser.phone || "";
+  }
+
   const guestsEl = $("#calcGuests");
   const pkgEl = $("#calcPackage");
   function updateCalc() {
@@ -435,12 +461,30 @@ function bindEvents() {
     document.getElementById("halls").scrollIntoView({ behavior: "smooth" });
   });
 
-  $("#hallGrid").addEventListener("click", e => {
+  $("#hallGrid").addEventListener("click", async e => {
     const fav = e.target.closest("[data-fav]");
     if (fav) {
       const id = +fav.dataset.fav;
-      state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
+      if (state.favorites.has(id)) state.favorites.delete(id);
+      else state.favorites.add(id);
       renderHalls();
+
+      /* Sync favorites to user account if logged in */
+      const u = getLoggedUser();
+      if (u) {
+        const favArr = [...state.favorites];
+        try {
+          await fetch(`/api/users/${encodeURIComponent(u.phone)}/favorites`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ favorites: favArr })
+          });
+          u.favorites = favArr;
+          localStorage.setItem("mv_user", JSON.stringify(u));
+        } catch (err) {
+          console.error("Favorites sync error:", err);
+        }
+      }
       return;
     }
     const view = e.target.closest("[data-view]");

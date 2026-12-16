@@ -5,6 +5,7 @@ const path = require("path");
 const mongoose = require("mongoose");
 const Hall = require("./models/Hall");
 const Booking = require("./models/Booking");
+const User = require("./models/User"); // ← ADDED THIS
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -231,7 +232,6 @@ app.post("/api/admin/login", (req, res) => {
   return res.status(401).json({ error: "Invalid password" });
 });
 
-/* Simple middleware: check admin password in header */
 function requireAdmin(req, res, next) {
   const pass = req.headers["x-admin-pass"];
   if (pass === ADMIN_PASSWORD) return next();
@@ -239,8 +239,6 @@ function requireAdmin(req, res, next) {
 }
 
 /* ================= ADMIN: BOOKINGS ================= */
-
-// GET all bookings (admin)
 app.get("/api/admin/bookings", requireAdmin, async (req, res) => {
   try {
     const bookings = await Booking.find().sort({ createdAt: -1 }).lean();
@@ -250,7 +248,6 @@ app.get("/api/admin/bookings", requireAdmin, async (req, res) => {
   }
 });
 
-// PATCH booking status
 app.patch("/api/admin/bookings/:id", requireAdmin, async (req, res) => {
   try {
     const { status } = req.body || {};
@@ -265,7 +262,6 @@ app.patch("/api/admin/bookings/:id", requireAdmin, async (req, res) => {
     );
     if (!updated) return res.status(404).json({ error: "Booking not found" });
 
-    // If cancelled, free up the date on the hall
     if (status === "cancelled") {
       const dayOfMonth = new Date(updated.eventDate).getDate();
       await Hall.updateOne(
@@ -281,8 +277,6 @@ app.patch("/api/admin/bookings/:id", requireAdmin, async (req, res) => {
 });
 
 /* ================= ADMIN: HALLS ================= */
-
-// GET all halls (admin)
 app.get("/api/admin/halls", requireAdmin, async (req, res) => {
   try {
     const halls = await Hall.find().sort({ _id: 1 }).lean();
@@ -292,7 +286,6 @@ app.get("/api/admin/halls", requireAdmin, async (req, res) => {
   }
 });
 
-// PATCH hall (price, badges, capacity, etc.)
 app.patch("/api/admin/halls/:id", requireAdmin, async (req, res) => {
   try {
     const allowed = [
@@ -309,6 +302,89 @@ app.patch("/api/admin/halls/:id", requireAdmin, async (req, res) => {
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: "Failed to update hall" });
+  }
+});
+
+/* ================= USER AUTH & PANEL ================= */
+app.post("/api/users/register", async (req, res) => {
+  try {
+    const { name, phone, password } = req.body || {};
+    if (!name || !phone || !password) {
+      return res.status(400).json({ error: "Name, phone and password are required" });
+    }
+
+    const existing = await User.findOne({ phone: phone.trim() });
+    if (existing) {
+      return res.status(409).json({ error: "This phone number is already registered. Please login." });
+    }
+
+    const user = await User.create({
+      name: name.trim(),
+      phone: phone.trim(),
+      password: password.trim()
+    });
+
+    res.status(201).json({
+      id: user._id,
+      name: user.name,
+      phone: user.phone,
+      favorites: user.favorites
+    });
+  } catch (err) {
+    console.log("Register error:", err.message);
+    res.status(500).json({ error: "Failed to register user" });
+  }
+});
+
+app.post("/api/users/login", async (req, res) => {
+  try {
+    const { phone, password } = req.body || {};
+    if (!phone || !password) {
+      return res.status(400).json({ error: "Phone and password are required" });
+    }
+
+    const user = await User.findOne({ phone: phone.trim(), password: password.trim() });
+    if (!user) {
+      return res.status(401).json({ error: "Invalid phone or password" });
+    }
+
+    res.json({
+      id: user._id,
+      name: user.name,
+      phone: user.phone,
+      favorites: user.favorites
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
+app.get("/api/users/:phone/bookings", async (req, res) => {
+  try {
+    const bookings = await Booking.find({ phone: req.params.phone })
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json(bookings);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch user bookings" });
+  }
+});
+
+app.patch("/api/users/:phone/favorites", async (req, res) => {
+  try {
+    const { favorites } = req.body || {};
+    if (!Array.isArray(favorites)) {
+      return res.status(400).json({ error: "favorites must be an array of hall IDs" });
+    }
+    const user = await User.findOneAndUpdate(
+      { phone: req.params.phone },
+      { favorites },
+      { new: true }
+    );
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ favorites: user.favorites });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update favorites" });
   }
 });
 
